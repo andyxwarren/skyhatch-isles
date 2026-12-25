@@ -53,8 +53,10 @@ function upgrade(id){const o=item(id),n=R().habitat[o.lv+1];if(!n)return no('Alr
 
 // ---- dragons
 const dragon=id=>s.dragons.find(d=>d.id===id);
-const stage=d=>d.lvl<R().breedLevel?'baby':d.lvl<R().adultLevel?'teen':'adult';
-const hp=d=>Math.round(dk(d.kind).hp*(1+R().hpGrowth*(d.lvl-1))),atk=d=>Math.round(dk(d.kind).atk*(1+R().atkGrowth*(d.lvl-1)));
+const stageN=l=>{let n=0;R().stages.forEach((x,i)=>{if(l>=x.lvl)n=i});return n};
+const stage=d=>R().stages[stageN(d.lvl)].id,boost=d=>R().stages[stageN(d.lvl)].boost;
+const hp=d=>Math.round(dk(d.kind).hp*(1+R().hpGrowth*(d.lvl-1))*boost(d)),atk=d=>Math.round(dk(d.kind).atk*(1+R().atkGrowth*(d.lvl-1))*boost(d));
+const power=d=>Math.round(hp(d)/5+atk(d)),stars=d=>1+R().stars.filter(x=>power(d)>=x).length; // one to five stars
 const feedCost=d=>R().feed[d.lvl-1];
 function feed(id){const d=dragon(id);if(d.lvl>=R().maxLevel)return no('Fully grown');const p=pay(0,0,feedCost(d));if(!p.ok)return p;bump('feed');const was=stage(d);
  if(++d.fed>=R().feeds){const h=item(d.hab);if(h)settle(h);d.fed=0;d.lvl++;top('top',d.lvl);xp(5+4*d.lvl);const st=stage(d);emit('grew',{d,evolved:st!==was,stage:st})}return yes({})}
@@ -92,6 +94,8 @@ function takeEgg(id){const o=item(id);if(!o.breed||now()<o.breed.done)return no(
 // ---- farms
 function plant(id,c){const o=item(id);c=R().crops.find(x=>x.id===c);if(o.crop)return no('Already growing');if(s.lvl<c.lvl)return no('Unlocks at level '+c.lvl);const p=pay(c.price);if(!p.ok)return p;o.crop={id:c.id,done:now()+c.secs*1000};return yes()}
 function harvest(id){const o=item(id);if(!o.crop||now()<o.crop.done)return no('Still growing');const c=R().crops.find(x=>x.id===o.crop.id);delete o.crop;s.food+=c.food;bump('harvest');xp(3+Math.round(c.food/20));return yes({food:c.food})}
+
+function buyFood(id){const m=R().market.find(x=>x.id===id),p=pay(m.gold);if(!p.ok)return p;s.food+=m.food;return yes({food:m.food})}
 
 // ---- skipping a wait
 const gemCost=t=>Math.max(1,Math.ceil((t-now())/1000/R().gemSeconds));
@@ -137,6 +141,6 @@ const fightOpen=(l,f)=>s.lvl>=D.battles[l].lvl&&(f>0?!!s.wins[fightKey(l,f-1)]:l
 function prize(l,f){const n=l*4+f;const first=!s.wins[fightKey(l,f)],k=first?1:.35;return{first,gold:Math.round((60+45*n+9*n*n)*k),food:Math.round((20+18*n+3*n*n)*k),xp:Math.round((25+12*n)*k),gems:first?(f==3?5:1):0}}
 function won(l,f){const p=prize(l,f);s.wins[fightKey(l,f)]=(s.wins[fightKey(l,f)]||0)+1;if(p.first)s.trophies+=f==3?3:1;s.gold+=p.gold;s.food+=p.food;s.gems+=p.gems;bump('win');xp(p.xp);return p}
 
-return{skew:0,init(d,e){D=d;emit=e||emit},get s(){return s},set s(v){s=v},get D(){return D},rng(f){rng=f},now,fresh,need,run,item,busy,fits,canBuy,limit,owned,buy,move,canSell,canSellEgg,sellItem,clear,cap,room,tenants,rate,habRate,boosted,stored,ripe,collect,upgrade,dragon,stage,hp,atk,feedCost,feed,freeHomes,homes,value,sellDragon,moveDragon,eggRoom,buyEgg,buySlot,egg,hatch,chances,breeders,breed,takeEgg,plant,harvest,gemCost,waiting,skip,openIsland,goals,claimGoal,awards,claimAward,foundN,claimBook,dailyReady,claimDaily,ready,unit,mult,usable,strike,foeMove,fightOpen,prize,won,fightKey};
+return{buyFood,stageN,power,stars,skew:0,init(d,e){D=d;emit=e||emit},get s(){return s},set s(v){s=v},get D(){return D},rng(f){rng=f},now,fresh,need,run,item,busy,fits,canBuy,limit,owned,buy,move,canSell,canSellEgg,sellItem,clear,cap,room,tenants,rate,habRate,boosted,stored,ripe,collect,upgrade,dragon,stage,hp,atk,feedCost,feed,freeHomes,homes,value,sellDragon,moveDragon,eggRoom,buyEgg,buySlot,egg,hatch,chances,breeders,breed,takeEgg,plant,harvest,gemCost,waiting,skip,openIsland,goals,claimGoal,awards,claimAward,foundN,claimBook,dailyReady,claimDaily,ready,unit,mult,usable,strike,foeMove,fightOpen,prize,won,fightKey};
 })();
 if(typeof module!='undefined')module.exports=Core;

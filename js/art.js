@@ -23,9 +23,10 @@ async function init(D){man=D.art;Object.assign(rigs,D.rigs);
  for(const n in EMO)if(!tex['i-'+n])tex['i-'+n]=canvas(96,96,g=>{g.font='70px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(EMO[n],48,54)});
  if(!tex['i-cloud-a'])tex['i-cloud-a']=tex['i-cloud-b']=canvas(512,256,g=>{const lay=(c,dy,k)=>{g.fillStyle=c;for(const[x,y,r]of[[130,165,58],[200,125,76],[290,112,86],[370,150,62],[250,170,70],[330,176,58],[180,178,52]]){g.beginPath();g.arc(x,y+dy,r*k,0,7);g.fill()}};lay('#a9d8f3',12,1);lay('#d8effb',4,.98);lay('#fff',-6,.93)})}
 const icon=n=>man[n]?.icon?`<img class="ic" src="art/icons/${n}.webp${V}" alt="">`:`<i class="ic">${EMO[n]||''}</i>`;
-const st=s=>s=='teen'?'adult':s;
-const pic=(k,s='adult')=>shots[k+st(s)];
+// a stage that isn't painted yet borrows the adult picture
+const st=(s,k)=>k&&rigs[k]&&rigs[k][s]||s=='egg'||s=='baby'?s:'adult';
+const pic=(k,s='adult')=>shots[k+st(s,k)]||shots[k+'adult'];
 const thing=n=>`art/${n}.webp${V}`;
 // size: height in world units
-async function dragon(k,s,tall){const S=st(s),rig=rigs[k][S],sheet=await load('dragon-'+k,`art/dragons/${k}.webp`),t={};for(const n in rig.layers)t[n]=tex[k+S+n]||=new PIXI.Texture({source:sheet.source,frame:new PIXI.Rectangle(...rig.at[n])});return new Dragon(rig,t,tall)}
+async function dragon(k,s,tall){const S=st(s,k),rig=rigs[k][S],sheet=await load('dragon-'+k,`art/dragons/${k}.webp`),t={};for(const n in rig.layers)t[n]=tex[k+S+n]||=new PIXI.Texture({source:sheet.source,frame:new PIXI.Rectangle(...rig.at[n])});return new Dragon(rig,t,tall)}
 return{solid,init,tex,icon,pic,thing,dragon,get man(){return man},rigs}})();
