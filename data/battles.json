@@ -1,22 +1,22 @@
 [
  {"name":"Puddle League","lvl":2,"fights":[
-  {"name":"Sleepy Sprouts","team":[["nature",1]]},
-  {"name":"The Drizzlers","team":[["water",2],["fire",2]]},
-  {"name":"Pebble Pals","team":[["earth",3],["nature",3],["fire",3]]},
-  {"name":"Captain Splosh","team":[["water",4],["water",4],["steam",4]]}]},
+  {"name": "Sleepy Sprouts", "team": [["nature", 1]]},
+  {"name": "The Drizzlers", "team": [["water", 2], ["fire", 2]]},
+  {"name": "Pebble Pals", "team": [["earth", 3], ["nature", 3], ["fire", 3]]},
+  {"name": "Captain Splosh", "team": [["water", 4], ["water", 4], ["steam", 4]]}]},
  {"name":"Meadow League","lvl":4,"fights":[
-  {"name":"Daisy Chain","team":[["nature",5],["lily",4],["nature",5]]},
-  {"name":"Hot Socks","team":[["fire",5],["magma",5],["fire",6]]},
-  {"name":"Muddy Boots","team":[["mud",6],["earth",6],["water",6]]},
-  {"name":"Queen Thistle","team":[["root",7],["bloomfire",7],["lily",7]]}]},
+  {"name": "Daisy Chain", "team": [["nature", 5], ["lily", 4], ["nature", 5]]},
+  {"name": "Hot Socks", "team": [["fire", 5], ["magma", 5], ["fire", 6]]},
+  {"name": "Muddy Boots", "team": [["mud", 6], ["earth", 6], ["water", 6]]},
+  {"name": "Queen Thistle", "team": [["root", 7], ["bloomfire", 7], ["lily", 7]]}]},
  {"name":"Thunder League","lvl":7,"fights":[
-  {"name":"Kettle Club","team":[["steam",8],["steam",8],["magma",8]]},
-  {"name":"The Rock Band","team":[["earth",9],["root",9],["magma",9]]},
-  {"name":"Garden Party","team":[["bloomfire",10],["lily",10],["root",10]]},
-  {"name":"Baron Bumble","team":[["mud",11],["steam",11],["prism",10]]}]},
+  {"name": "Kettle Club", "team": [["steam", 7], ["steam", 7], ["magma", 7]]},
+  {"name": "The Rock Band", "team": [["earth", 8], ["root", 8], ["magma", 8]]},
+  {"name": "Garden Party", "team": [["bloomfire", 9], ["lily", 9], ["root", 9]]},
+  {"name": "Baron Bumble", "team": [["mud", 10], ["steam", 10], ["prism", 9]]}]},
  {"name":"Sky League","lvl":10,"fights":[
-  {"name":"Cloud Hoppers","team":[["lily",12],["mud",12],["bloomfire",12]]},
-  {"name":"Star Snackers","team":[["magma",13],["root",13],["steam",13]]},
-  {"name":"Rainbow Rascals","team":[["prism",13],["bloomfire",14],["mud",14]]},
-  {"name":"The Golden Three","team":[["gold",15],["prism",15],["gold",15]]}]}
+  {"name": "Cloud Hoppers", "team": [["lily", 11], ["mud", 11], ["bloomfire", 11]]},
+  {"name": "Star Snackers", "team": [["magma", 12], ["root", 12], ["steam", 12]]},
+  {"name": "Rainbow Rascals", "team": [["prism", 12], ["bloomfire", 13], ["mud", 13]]},
+  {"name": "The Golden Three", "team": [["gold", 14], ["prism", 14], ["gold", 14]]}]}
 ]

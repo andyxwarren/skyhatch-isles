@@ -42,11 +42,13 @@ function input(){const cv=app.canvas,pts=new Map();let moved=0,last=0,grab=false
  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
  cv.addEventListener('wheel',e=>{e.preventDefault();glide=null;zoomAt(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
  document.addEventListener('gesturestart',e=>e.preventDefault())}
-function under(X,Y){let badge=null,best=null,z=-1e9;
+// Which building is under the finger? Painted pixels win, then the squares it stands on, then its rough outline.
+const dragonAt=(v,X,Y)=>{let d=null;for(const q of v.dragons.values()){if(!q.d)continue;const r=q.tall;if(Math.abs(X-v.x-q.px)<r*.42&&Y<v.y+q.py+10&&Y>v.y+q.py-r*.95)if(!d||q.py>d.py)d=q}return d};
+function under(X,Y){let best=null,z=-1e9;
  for(const v of views.values()){if(v.badge&&v.badge.visible&&Math.hypot(X-v.x,Y-(v.badge.y+v.y-34))<62)return{v,badge:true};
   const s=v.a,inBox=Math.abs(X-(v.x+(0.5-s.cx)*s.w))<s.w*.42&&Y<v.y+s.h*(1-s.cy)*.92&&Y>v.y-s.h*s.cy*.92,g=grid(v.o.isl,X,Y),n=v.n,on=g[0]>=v.o.x&&g[0]<v.o.x+n&&g[1]>=v.o.y&&g[1]<v.o.y+n;
-  if((inBox||on)&&v.y+(on?20:0)>z){z=v.y+(on?20:0);best=v}}
- if(best){let d=null;for(const q of best.dragons.values()){if(!q.d)continue;const r=q.tall;if(Math.abs(X-best.x-q.px)<r*.42&&Y<best.y+q.py+10&&Y>best.y+q.py-r*.95)if(!d||q.py>d.py)d=q}return{v:best,dragon:d}}}
+  const score=v.y+(dragonAt(v,X,Y)||Art.solid(Core.D.items[v.o.t].art,(X-v.x)/s.w+s.cx,(Y-v.y)/s.h+s.cy)?2e4:on?1e4:0);if((inBox||on||score>1e4+5e3)&&score>z){z=score;best=v}}
+ if(best)return{v:best,dragon:dragonAt(best,X,Y)}}
 function tap(x,y){const[X,Y]=toWorld(x,y);if(mode){dragGhost(X,Y);return}
  const u=under(X,Y);if(u)return hooks.tap(u.v.o,u.dragon&&u.dragon.id,u.badge);
  for(const i of isles)if(!Core.s.isl.includes(i.d.id)&&Math.abs(X-i.d.x-OX)<900&&Math.abs(Y-i.d.y-560)<480)return hooks.island(i.d);
@@ -80,13 +82,15 @@ function sync(){const s=Core.s,live=new Set();
   if(d.kind=='habitat')syncDragons(v);if(d.kind=='hatchery')syncEggs(v);if(d.kind=='farm')syncCrop(v)}
  for(const[id,v]of views)if(!live.has(id)){v.c.destroy({children:true});v.sh.destroy();views.delete(id)}
  mark()}
+// another player's things have the same numbers, so start with a clean picture
+function reset(){stop();select(null);for(const v of views.values()){v.c.destroy({children:true});v.sh.destroy()}views.clear();for(const t of texts.splice(0))t.c.destroy({children:true})}
 function syncDragons(v){const T0=Core.tenants(v.o),spots=SPOTS[Math.max(1,T0.length)];const keep=new Set();
  T0.forEach((d,i)=>{const st=Core.stage(d),key=st;keep.add(d.id);let q=v.dragons.get(d.id);if(!q||q.st!=key){const old=q;q={id:d.id,st:key,tall:TALL[st]};v.dragons.set(d.id,q);
    Art.dragon(d.kind,st,q.tall).then(D=>{if(old&&old.d)old.d.destroy();if(v.dragons.get(d.id)!==q||v.c.destroyed){D.destroy();return}q.d=D;D.sh=undefined;q.shade=spr('shade');q.shade.width=D.s.shadow[0]*D.k*1.25;q.shade.height=q.shade.width*.32;v.c.addChildAt(q.shade,1);v.c.addChild(D.view);q.face=i%2?-1:1;arrange(v);if(old)D.hop()}).catch(()=>{})}
   [q.px,q.py]=spots[i]||[0,0]});
  for(const[id,q]of v.dragons)if(!keep.has(id)){if(q.d){q.d.destroy();q.shade.destroy()}v.dragons.delete(id)}arrange(v)}
 function arrange(v){const l=[...v.dragons.values()].filter(q=>q.d).sort((a,b)=>a.py-b.py);l.forEach((q,i)=>{q.d.view.position.set(q.px,q.py);q.d.face=q.px>5?1:-1;if(v.dragons.size==1)q.d.face=1;q.shade.position.set(q.px,q.py-2);v.c.setChildIndex(q.d.view,v.c.children.length-1)});if(v.badge)v.c.setChildIndex(v.badge,v.c.children.length-1)}
-function syncEggs(v){const nests=[[17,24],[120,-18],[-105,2],[-48,34]];v.eggs||=new Map();const keep=new Set();Core.s.eggs.forEach((e,i)=>{keep.add(e.id);let q=v.eggs.get(e.id);if(!q){q={};v.eggs.set(e.id,q);Art.dragon(e.kind,'egg',62).then(D=>{if(v.eggs.get(e.id)!==q)return D.destroy();q.d=D;v.c.addChild(D.view);D.view.position.set(...nests[q.i])})}q.i=i;q.e=e;if(q.d)q.d.view.position.set(...nests[i])});
+function syncEggs(v){const nests=[[17,24],[120,-18],[-105,2],[-48,34]];v.eggs||=new Map();const keep=new Set();Core.s.eggs.forEach((e,i)=>{keep.add(e.id);let q=v.eggs.get(e.id);if(!q){q={};v.eggs.set(e.id,q);Art.dragon(e.kind,'egg',62).then(D=>{if(v.eggs.get(e.id)!==q||v.c.destroyed)return D.destroy();q.d=D;v.c.addChild(D.view);D.view.position.set(...nests[q.i])})}q.i=i;q.e=e;if(q.d)q.d.view.position.set(...nests[i])});
  for(const[id,q]of v.eggs)if(!keep.has(id)){if(q.d)q.d.destroy();v.eggs.delete(id)}}
 function syncCrop(v){const id=v.o.crop&&v.o.crop.id;if(v.cid===id)return;v.cid=id;if(v.crop){v.crop.destroy({children:true});v.crop=null}if(!id)return;v.crop=new PIXI.Container();for(const[x,y]of[[45,-22],[95,-2],[0,2],[50,22],[8,26],[58,48]].sort((a,b)=>a[1]-b[1])){const p=spr('i-'+id,x,y);p.anchor.set(.5,.9);p.k=44/Math.max(p.texture.width,p.texture.height);v.crop.addChild(p)}v.c.addChild(v.crop)}
 function badge(v,n){if(v.bn===n)return;v.bn=n;if(v.badge){v.badge.destroy({children:true});v.badge=null}if(!n)return;const b=new PIXI.Container(),i=spr('i-'+n,0,-68);i.scale.set(62/Math.max(i.texture.width,i.texture.height));const u=spr('bubble',0,-55,.86);b.addChild(u,i);b.by=-v.a.h*v.a.cy*(v.n>1?.62:1)-(v.dragons.size?46:14);b.y=b.by;v.badge=b;v.c.addChild(b)}
@@ -108,7 +112,7 @@ function say(x,y,text,ic){const c=new PIXI.Container(),t=new PIXI.Text({text,sty
 const sayAt=(o,text,ic,dy=0)=>{const v=views.get(o.id);if(v)say(v.x,v.y-v.a.h*.55+dy,text,ic)};
 const at=o=>{const v=views.get(o.id);return v?[v.x,v.y]:iso(o.isl,o.x+.5,o.y+.5)};
 
-let slow=0,fn=0,res=0,markAt=0,odd=0;
+let lite=false,slow=0,fn=0,res=0,markAt=0,odd=0;
 function tick(dt){T+=dt;
  for(const s of pool)if(s.life>0){s.life-=dt;s.vy+=s.g*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;const k=Math.max(0,s.life/s.max);s.d.position.set(s.x,s.y);s.d.width=s.d.height=s.size*(.4+.6*k);s.d.alpha=Math.min(1,k*1.6);if(s.life<=0)s.d.visible=false}
  if(!paused){
@@ -123,7 +127,7 @@ function tick(dt){T+=dt;
   v.wob*=Math.exp(-dt*2.6);const age=T-v.born,pop=age<.45&&age>=0&&v.pop?1+.25*Math.sin(age/.45*Math.PI*1.5)*(1-age/.45):1;v.s.scale.set(v.k*(2-pop),v.k*pop);
   v.s.skew.x=(v.plant?Math.sin(T*1.1+v.ph)*.012:0)+v.wob*Math.sin(T*(v.plant?16:30))*(v.plant?.07:.02);
   if(v.badge)v.badge.y=v.badge.by+Math.sin(T*3.2+v.ph)*6;
-  for(const q of v.dragons.values())if(q.d){n++;if(n<7)q.d.update(dt);else if((n&1)==odd)q.d.update(dt*2);q.shade.alpha=1-q.d.air*.5;const k=Core.D.items[v.o.t].el;if(q.st=='adult'&&Math.random()<dt*1.6)spark(v.x+q.px+rnd(-60,60),v.y+q.py-rnd(20,150),rnd(-8,8),rnd(-40,-18),rnd(.8,1.5),rnd(7,13),parseInt(Core.D.elements[k].color.slice(1),16))}
+  for(const q of v.dragons.values())if(q.d){n++;if(n<(lite?2:7))q.d.update(dt);else if((n&1)==odd)q.d.update(dt*2);q.shade.alpha=1-q.d.air*.5;const k=Core.D.items[v.o.t].el;if(q.st=='adult'&&Math.random()<dt*1.6)spark(v.x+q.px+rnd(-60,60),v.y+q.py-rnd(20,150),rnd(-8,8),rnd(-40,-18),rnd(.8,1.5),rnd(7,13),parseInt(Core.D.elements[k].color.slice(1),16))}
   if(v.crop&&v.o.crop&&Core.s){const l=total(v.o),q=Math.max(.12,Math.min(1,1-(v.o.crop.done-Core.now())/l));v.crop.children.forEach((p,i)=>{p.scale.set(p.k*(.25+.75*q));p.skew.x=Math.sin(T*2+i)*.05})}
   if(v.eggs)for(const q of v.eggs.values())if(q.d){if(Core.now()>=q.e.done&&Math.random()<dt*.8)q.d.wob=1;q.d.update(dt)}
   const k=Core.D.items[v.o.t];if(k.el=='fire'&&!v.o.build&&Math.random()<dt*4){const a=rnd(0,6.28);spark(v.x+Math.cos(a)*150,v.y+Math.sin(a)*72,rnd(-8,8),rnd(-60,-30),rnd(1,1.8),rnd(6,12),0xff8a2a)}
@@ -133,8 +137,8 @@ function tick(dt){T+=dt;
  for(let i=texts.length;i--;)if(texts[i].t>1.5)texts.splice(i,1);
  if(Core.s&&(markAt-=dt)<0){markAt=.25;mark()}}
  hooks.frame&&hooks.frame(dt);app.renderer.render(app.stage)}
-function run(){let prev=0;const loop=now=>{const raw=(now-prev)/1000||.016,dt=Math.min(.05,raw);prev=now;tick(dt);fn++;if(raw>.024)slow++;
- if(fn==120){res=res||app.renderer.resolution;if(slow>70&&res>1.25&&!document.hidden){res=Math.max(1.25,res-.35);app.renderer.resolution=res;app.renderer.resize(innerWidth,innerHeight)}fn=slow=0}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
-return{init,run,tick,sync,mark,hooks,cam,goto,start,stop,select,burst,say,sayAt,spark,at,toScreen,iso,rnd,spr,views,get mode(){return mode},get sel(){return sel},get app(){return app},get size(){return[W,H]},
+function run(){let prev=0;const loop=now=>{const raw=(now-prev)/1000||.016,dt=Math.min(.05,raw);prev=now;requestAnimationFrame(loop);tick(dt);fn++;if(raw>.024)slow++;
+ if(fn==120){res=res||app.renderer.resolution;if(slow>50&&!lite&&!document.hidden)lite=true;else if(slow>70&&res>1.25&&!document.hidden){res=Math.max(1.25,res-.35);app.renderer.resolution=res;app.renderer.resize(innerWidth,innerHeight)}fn=slow=0}};requestAnimationFrame(loop)}
+return{init,reset,run,tick,sync,mark,hooks,cam,goto,start,stop,select,burst,say,sayAt,spark,at,toScreen,iso,rnd,spr,views,get mode(){return mode},get sel(){return sel},get app(){return app},get size(){return[W,H]},
  pause(p){paused=p;back.visible=world.visible=front.visible=!p},pop(id){const v=views.get(id);if(v){v.born=T;v.pop=1}},wob(id){const v=views.get(id);if(v)v.wob=1},hop(id){for(const v of views.values()){const q=v.dragons.get(id);if(q&&q.d)q.d.hop()}}}
 })();

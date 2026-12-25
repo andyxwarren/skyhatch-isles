@@ -73,3 +73,12 @@ b,h2,h3{font-weight:800}h2,h3,p{margin:0}
 #veil{grid-template-columns:minmax(0,1fr);justify-items:center}#panel,.body,.tabs{min-width:0}#panel{max-width:100%}
 .who .pic{grid-template:minmax(0,1fr)/minmax(0,1fr);justify-items:center}
 @media(max-width:700px) and (min-height:481px){.bench{bottom:186px}.quit{bottom:186px}.tabs button{padding:2px 6px;font-size:15px}}
+
+/* found in testing */
+.bit,.rays{pointer-events:none}
+#party .box{max-height:100vh;max-height:100dvh;overflow-y:auto;touch-action:pan-y;scrollbar-width:none}
+.pin{position:sticky;bottom:-18px;margin:0 -16px -18px;padding:10px 16px 16px;background:linear-gradient(rgba(255,243,211,0),#fff3d3 22%)}
+@media(max-width:700px) and (min-height:481px){.bench{grid-auto-flow:column}.bench button{width:62px;height:62px}}
+@media(max-height:480px){#party .box{gap:5px;padding:6px 12px}#party h2{font-size:30px}#party p{font-size:16px}#party .btn{min-height:44px}.star,.egg{height:min(60vh,240px)}
+ #party .two{grid-template-columns:auto minmax(240px,1fr);column-gap:22px;max-width:min(720px,96vw);align-content:center}.two .star{grid-column:1;grid-row:1/9;height:min(74vh,300px);align-self:center}.two>:not(.star){grid-column:2}
+ .side .team{display:none}.side{width:32vw;padding:3px 8px 6px;top:6px}.side h3{font-size:14px}.side .el{height:20px;font-size:11px}.side .els{margin:2px 0}.shout{top:8px;font-size:20px;white-space:normal;max-width:32vw}}

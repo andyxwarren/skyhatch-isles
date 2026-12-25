@@ -8,6 +8,9 @@ const EMO={coin:'🪙',food:'🍖',gem:'💎',heart:'💗',book:'📖',swords:'�
 // the three portraits of each dragon come in one strip; cut them up for the panels
 const shots={};
 async function pics(k){const i=new Image();i.src=`art/dragons/${k}-pics.webp${V}`;await i.decode();await Promise.all(['egg','baby','adult'].map((s,j)=>new Promise(r=>{const[w,h]=rigs[k].pics[j],c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,j*300,0,w,h,0,0,w,h);c.toBlob(b=>{shots[k+s]=URL.createObjectURL(b);r()})})))}
+// is this spot of a picture painted? (0 to 1 across and down)
+const masks={},M=64;
+function solid(n,x,y){if(x<0||y<0||x>=1||y>=1||!tex[n])return false;if(!masks[n]){const c=document.createElement('canvas');c.width=c.height=M;const g=c.getContext('2d');g.drawImage(tex[n].source.resource,0,0,M,M);masks[n]=g.getImageData(0,0,M,M).data}return masks[n][((y*M|0)*M+(x*M|0))*4+3]>60}
 async function init(D){man=D.art;Object.assign(rigs,D.rigs);
  tex.glow=radial([0,'#fff'],[.35,'rgba(255,255,255,.55)'],[1,'rgba(255,255,255,0)']);tex.shade=radial([0,'rgba(30,20,20,.55)'],[.6,'rgba(30,20,20,.33)'],[1,'rgba(30,20,20,0)']);
  tex.sky=canvas(4,256,g=>{const l=g.createLinearGradient(0,0,0,256);l.addColorStop(0,'#1f8fe0');l.addColorStop(.55,'#6cc8f5');l.addColorStop(1,'#d6f3ff');g.fillStyle=l;g.fillRect(0,0,4,256)});
@@ -25,4 +28,4 @@ const pic=(k,s='adult')=>shots[k+st(s)];
 const thing=n=>`art/${n}.webp${V}`;
 // size: height in world units
 async function dragon(k,s,tall){const S=st(s),rig=rigs[k][S],sheet=await load('dragon-'+k,`art/dragons/${k}.webp`),t={};for(const n in rig.layers)t[n]=tex[k+S+n]||=new PIXI.Texture({source:sheet.source,frame:new PIXI.Rectangle(...rig.at[n])});return new Dragon(rig,t,tall)}
-return{init,tex,icon,pic,thing,dragon,get man(){return man},rigs}})();
+return{solid,init,tex,icon,pic,thing,dragon,get man(){return man},rigs}})();

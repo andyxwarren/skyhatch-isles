@@ -4,13 +4,13 @@ const el=e=>Core.D.elements[e],hex=c=>parseInt(c.slice(1),16),D=k=>Core.D.dragon
 async function start(l,f,ids){const app=World.app;World.pause(true);const T=Core.D.battles[l].fights[f];
  arena=new PIXI.Container();bg=new PIXI.Sprite(Art.tex.island);bg.anchor.set(.5,.38);const cl=[World.spr('i-cloud-a'),World.spr('i-cloud-b'),World.spr('i-cloud-a')];const deco=[['tree',-560,-150,1.25],['pine',-430,-205,1.2],['bush',-300,-215,1],['rock',300,-215,1],['pine',450,-190,1.35],['tree',590,-130,1.3]].map(([n,x,y,k])=>{const a=Art.man[n],q=new PIXI.Sprite(Art.tex[n]);q.anchor.set(a.cx,a.cy);q.scale.set(a.w/q.texture.width*k);q.position.set(x,y);return q});arena.addChild(...cl,bg,...deco);app.stage.addChild(arena);const fx=new PIXI.Container();
  B={l,f,name:T.name,me:ids.map(id=>{const d=Core.dragon(id);return Core.unit(d.kind,d.lvl,id)}),foe:T.team.map(([k,v])=>Core.unit(k,v)),a:0,b:0,busy:true,fx,cl,T:0,over:false,msg:''};
- $('#hud').hidden=true;$('#bar').innerHTML='';$('#fight').hidden=false;
+ $('#hud').hidden=true;UI.bar();$('#fight').hidden=false;
  const mk=async(u,side)=>{const st=Core.stage(u);u.d=await Art.dragon(u.kind,st,{baby:200,teen:270,adult:330}[st]);u.sh=World.spr('shade');u.sh.width=u.d.s.shadow[0]*u.d.k*1.3;u.sh.height=u.sh.width*.32;u.side=side;u.x=side<0?-900:900;u.tx=u.x;u.d.face=side<0?-1:1;u.dx=0;u.shake=0;arena.addChild(u.sh,u.d.view);u.d.view.visible=u.sh.visible=false};
  await Promise.all([...B.me.map(u=>mk(u,-1)),...B.foe.map(u=>mk(u,1))]);arena.addChild(fx);
  World.hooks.frame=frame;enter(B.me[0]);enter(B.foe[0]);draw();shout(T.name);Snd.play('level');await sleep(1300);shout('');B.busy=false;draw()}
 const enter=u=>{u.d.view.visible=u.sh.visible=true;u.d.view.alpha=1;u.x=u.side*900;u.tx=u.side*265;setTimeout(()=>u.d&&u.d.hop(),350)};
 const leave=u=>{u.tx=u.side*1000};
-function frame(dt){if(!B)return;B.T+=dt;const[W,H]=World.size,s=Math.min(W/1000,H/760,1.5);arena.position.set(W/2,H*.6);arena.scale.set(s);bg.scale.set(1.2,.86);bg.y=70;
+function frame(dt){if(!B)return;B.T+=dt;const[W,H]=World.size,s=Math.min(W/1000,H/760,1.5);arena.position.set(W/2,H*(H<481?.68:.6));arena.scale.set(s);bg.scale.set(1.2,.86);bg.y=70;
  B.cl.forEach((c,i)=>{c.scale.set(420/c.texture.width);c.position.set(((i*560+B.T*12)%1900)-950,-330+i%2*90)});
  for(const u of[...B.me,...B.foe]){if(!u.d||!u.d.view.visible)continue;u.x+=(u.tx-u.x)*Math.min(1,dt*7);u.dx*=Math.exp(-dt*6);u.shake*=Math.exp(-dt*6);const y=40;u.d.view.position.set(u.x+u.dx+Math.sin(B.T*50)*u.shake,y);u.sh.position.set(u.x+u.dx,y);u.d.asleep+=((u.hp<=0?1:0)-u.d.asleep)*Math.min(1,dt*4);u.d.update(dt);u.sh.alpha=1-u.d.air*.5;if(u.shield&&Math.random()<dt*14){const a=Math.random()*6.28;World.spark(u.x+Math.cos(a)*130,y-120+Math.sin(a)*130,0,-20,.6,22,0x9be0ff,0,B.fx)}}}
 const shout=t=>{B.msg=t;const e=$('.shout');if(e)e.textContent=t};
