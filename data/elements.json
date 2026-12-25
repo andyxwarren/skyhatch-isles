@@ -1,0 +1,6 @@
+{
+ "fire":   {"name":"Fire","color":"#f0562a","dark":"#a32a10","strong":["nature"],"weak":["water"],"icon":"el-fire"},
+ "water":  {"name":"Water","color":"#2f9be6","dark":"#13559c","strong":["fire"],"weak":["earth"],"icon":"el-water"},
+ "nature": {"name":"Nature","color":"#5cb531","dark":"#2f6d17","strong":["earth"],"weak":["fire"],"icon":"el-nature"},
+ "earth":  {"name":"Earth","color":"#b9824a","dark":"#6d451f","strong":["water"],"weak":["nature"],"icon":"el-earth"}
+}

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Skyhatch Isles</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Skyhatch Isles">
+<meta name="theme-color" content="#2896e8"><meta name="robots" content="noindex">
+<link rel="stylesheet" href="style.css"></head><body>
+<div id="stage"></div><div id="hud" hidden></div><div id="bar"></div><div id="fight" hidden></div>
+<div id="veil" hidden><section id="panel" role="dialog" aria-modal="true"></section></div>
+<div id="party" hidden></div><div id="toast" role="status"></div>
+<div id="wait"><b>Skyhatch Isles</b><span>Waking the dragons…</span></div>
+<script src="pixi.min.js"></script><script src="unsafe-eval.min.js"></script>
+<script src="js/core.js"></script><script src="js/dragon.js"></script><script src="js/art.js"></script><script src="js/sound.js"></script>
+<script src="js/world.js"></script><script src="js/battle.js"></script><script src="js/ui.js"></script><script src="js/main.js"></script>
+<script>
+// keep a copy on the device for playing offline; a new version shows straight away only if the game has just been opened
+if('serviceWorker'in navigator){const had=navigator.serviceWorker.controller,t=Date.now();navigator.serviceWorker.register('sw.js').catch(()=>{});
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&Date.now()-t<15000){Main.write();location.reload()}})}
+</script>
+</body></html>

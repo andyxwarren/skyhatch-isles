@@ -1,0 +1,22 @@
+{
+ "start":{"gold":300,"food":30,"gems":10,
+  "items":[["hab-fire",4,4],["hatchery",8,4],["farm",4,8]],
+  "wild":[["o-pine",0,1],["o-pine",1,0],["o-pine",2,1],["o-tree",0,6],["o-tree",10,0],["o-bush",3,2],["o-bush",7,2],["o-rock",9,9],["o-bush",11,5],["o-rock",0,10],["o-tree",11,11],["o-bush",8,10],["o-pine",6,0],["o-rock",11,2],["o-tree",2,11]]},
+ "habitat":[{"room":2,"cap":400},{"room":3,"cap":1500,"price":800,"lvl":3,"build":30},{"room":4,"cap":5000,"price":3500,"lvl":6,"build":90}],
+ "crops":[
+  {"id":"berries","name":"Sunberries","price":15,"secs":12,"food":15,"lvl":1},
+  {"id":"melon","name":"Moon melons","price":70,"secs":60,"food":80,"lvl":2},
+  {"id":"pepper","name":"Dragon peppers","price":250,"secs":240,"food":320,"lvl":4},
+  {"id":"pumpkin","name":"Golden pumpkins","price":800,"secs":600,"food":1100,"lvl":6}],
+ "feed":[4,7,11,17,26,38,55,78,108,145,190,245,310,385],
+ "maxLevel":15,"breedLevel":4,"adultLevel":7,"feeds":4,"goldGrowth":0.22,"hpGrowth":0.17,"atkGrowth":0.13,
+ "hatchSlots":[0,0,12,30],
+ "weights":{"common":10,"hybrid":9,"rare":5},
+ "gemSeconds":30,
+ "strong":1.5,"weak":0.65,
+ "islands":[{"id":0,"name":"Home island","x":0,"y":0},
+  {"id":1,"name":"Breezy island","x":2250,"y":-420,"lvl":6,"price":4000,"wild":[["o-tree",1,1],["o-rock",4,2],["o-bush",8,3],["o-pine",10,6],["o-pine",11,7],["o-tree",2,8],["o-rock",6,7],["o-bush",5,11],["o-tree",9,10]]},
+  {"id":2,"name":"Far island","x":-2250,"y":-380,"lvl":9,"price":15000,"wild":[["o-rock",1,2],["o-rock",3,5],["o-pine",7,1],["o-tree",10,3],["o-pine",9,8],["o-tree",5,9],["o-rock",2,10],["o-bush",7,6]]}],
+ "daily":[{"gold":200},{"food":100},{"gems":3},{"gold":500},{"food":300},{"gems":5},{"gold":1000,"gems":8}],
+ "avatars":["fire","water","nature","earth","steam","lily"]
+}

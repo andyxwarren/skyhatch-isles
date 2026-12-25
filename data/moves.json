@@ -1,0 +1,15 @@
+{
+ "claw":     {"name":"Claw swipe","el":null,"power":0.9,"hit":100},
+ "ember":    {"name":"Ember puff","el":"fire","power":1.0,"hit":100},
+ "blaze":    {"name":"Blaze burst","el":"fire","power":1.55,"hit":75},
+ "warmglow": {"name":"Warm glow","el":"fire","heal":0.3,"uses":1},
+ "splash":   {"name":"Splash","el":"water","power":1.0,"hit":100},
+ "wave":     {"name":"Big wave","el":"water","power":1.55,"hit":75},
+ "bubble":   {"name":"Bubble shield","el":"water","shield":0.5,"uses":2},
+ "leaf":     {"name":"Leaf flick","el":"nature","power":1.0,"hit":100},
+ "vine":     {"name":"Vine whip","el":"nature","power":1.55,"hit":75},
+ "bloom":    {"name":"Healing bloom","el":"nature","heal":0.3,"uses":1},
+ "pebble":   {"name":"Pebble toss","el":"earth","power":1.0,"hit":100},
+ "boulder":  {"name":"Boulder drop","el":"earth","power":1.55,"hit":75},
+ "stone":    {"name":"Stone skin","el":"earth","shield":0.5,"uses":2}
+}
