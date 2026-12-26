@@ -95,3 +95,5 @@ b,h2,h3{font-weight:800}h2,h3,p{margin:0}
 .rank{background:rgba(255,250,235,.82);left:50%;right:auto;translate:-50% 0;border-radius:16px;padding:4px 12px 3px;white-space:nowrap}
 .who .pic #dpic{max-height:calc(100% - 62px);margin-bottom:50px}
 @media(max-width:700px){.who .pic{height:215px}.path{gap:4px}.path div{border-width:2px;font-size:clamp(8.5px,2.45vw,15px)}.path small{font-size:11px}}
+.saves{margin-bottom:6px}.row.save.on{border-color:#5cbf27;background:#efffd8}.row.save>.btns{flex:0 1 auto;justify-content:flex-end}.row.save .btn{flex:0 0 auto}
+@media(max-width:700px){.row.save{flex-wrap:wrap}.row.save>div:not(.btns){flex:1 1 60%}.row.save>.btns{flex:1 1 100%}.row.save .btn{flex:1 1 auto}.saves .btn{padding:4px 10px 6px;font-size:16px}}
