@@ -36,12 +36,12 @@ function fromFile(txt){const no=msg=>({msg});let f;try{f=JSON.parse(txt)}catch{}
  if(!p||!usable(p)||!plain(p)||!R.rules.avatars.includes(p.avatar)||!p.items.every(o=>o&&R.items[o.t])||!p.dragons.every(d=>d&&R.dragons[d.kind]&&d.lvl>0&&d.lvl<=R.rules.maxLevel)||!p.eggs.every(e=>e&&R.dragons[e.kind]))return no('That is not a Skyhatch Isles saved game');
  const a=p.avatar,n=free(a);if(!n)return no('That player already has '+MAX+' saved games. Delete one first');
  write();const g=full(p,a);g.slot=n;swap(a,g);return{a,n}}
-async function start(){const D={},V=window.BUILD?'?v='+BUILD:'';await Promise.all(['elements','moves','dragons','items','rules','goals','battles','art','rigs'].map(async f=>D[f]=await(await fetch(`data/${f}.json${V}`)).json()));
+async function start(){const D={};await Promise.all(['elements','moves','dragons','items','rules','goals','battles','art','rigs'].map(async f=>D[f]=await(await fetch(Update.url(`data/${f}.json`))).json()));
  Core.init(D,UI.on);try{await Promise.race([Promise.all([document.fonts.load('600 20px "Baloo 2"'),document.fonts.load('800 20px "Baloo 2"')]),new Promise(r=>setTimeout(r,2500))])}catch{}
  await Art.init(D);read();Core.s=null;await World.init();Object.assign(World.hooks,{tap:UI.tap,island:UI.island,nothing:UI.nothing,ghost:()=>UI.bar()});
  if(all.last&&all.players[all.last])play(all.last);else{Core.s=Core.fresh('fire');World.sync();Core.s=null;UI.showPlayers()}
  setInterval(()=>{if(Core.s&&!document.hidden){Core.run();World.sync();UI.clock()}},250);setInterval(write,10000);
  addEventListener('pagehide',write);document.addEventListener('visibilitychange',()=>{if(document.hidden){write();asleep=true}else{asleep=false;adopt()}});addEventListener('storage',e=>{if(e.key==KEY&&!asleep)adopt()});
- const w=document.getElementById('wait');w.style.opacity=0;setTimeout(()=>w.remove(),500);if(!location.hash.includes('still'))World.run();window.READY=1}
+ const w=document.getElementById('wait');w.style.opacity=0;setTimeout(()=>w.remove(),500);if(!location.hash.includes('still'))World.run();window.READY=1;Update.start()}
 start().catch(e=>{document.querySelector('#wait span').textContent='Sorry, the game could not load. Please refresh.';console.error(e)});
 return{play,wipe,save,write,saves:()=>all.players,MAX,slot,games,free,load,another,copy,drop,toFile,fromFile}})();

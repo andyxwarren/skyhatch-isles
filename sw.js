@@ -1,5 +1,36 @@
-// keeps a copy of the game on the device so it opens without the internet
-const NAME = 'skyhatch-0acafa38', FILES = ["./", "art/bush.webp", "art/cave.webp", "art/crystal.webp", "art/dragons/bloomfire-2.webp", "art/dragons/bloomfire-pics-2.webp", "art/dragons/bloomfire-pics.webp", "art/dragons/bloomfire.webp", "art/dragons/earth-2.webp", "art/dragons/earth-pics-2.webp", "art/dragons/earth-pics.webp", "art/dragons/earth.webp", "art/dragons/fire-2.webp", "art/dragons/fire-pics-2.webp", "art/dragons/fire-pics.webp", "art/dragons/fire.webp", "art/dragons/gold-2.webp", "art/dragons/gold-pics-2.webp", "art/dragons/gold-pics.webp", "art/dragons/gold.webp", "art/dragons/lily-2.webp", "art/dragons/lily-pics-2.webp", "art/dragons/lily-pics.webp", "art/dragons/lily.webp", "art/dragons/magma-2.webp", "art/dragons/magma-pics-2.webp", "art/dragons/magma-pics.webp", "art/dragons/magma.webp", "art/dragons/mud-2.webp", "art/dragons/mud-pics-2.webp", "art/dragons/mud-pics.webp", "art/dragons/mud.webp", "art/dragons/nature-2.webp", "art/dragons/nature-pics-2.webp", "art/dragons/nature-pics.webp", "art/dragons/nature.webp", "art/dragons/prism-2.webp", "art/dragons/prism-pics-2.webp", "art/dragons/prism-pics.webp", "art/dragons/prism.webp", "art/dragons/root-2.webp", "art/dragons/root-pics-2.webp", "art/dragons/root-pics.webp", "art/dragons/root.webp", "art/dragons/steam-2.webp", "art/dragons/steam-pics-2.webp", "art/dragons/steam-pics.webp", "art/dragons/steam.webp", "art/dragons/water-2.webp", "art/dragons/water-pics-2.webp", "art/dragons/water-pics.webp", "art/dragons/water.webp", "art/far.webp", "art/farm.webp", "art/hab-earth.webp", "art/hab-fire.webp", "art/hab-nature.webp", "art/hab-water.webp", "art/hatchery.webp", "art/icons/berries.webp", "art/icons/bolt.webp", "art/icons/book.webp", "art/icons/cloud-a.webp", "art/icons/cloud-b.webp", "art/icons/coin.webp", "art/icons/el-earth.webp", "art/icons/el-fire.webp", "art/icons/el-nature.webp", "art/icons/el-water.webp", "art/icons/food.webp", "art/icons/gem.webp", "art/icons/goals.webp", "art/icons/hammer.webp", "art/icons/heart.webp", "art/icons/melon.webp", "art/icons/nest.webp", "art/icons/pepper.webp", "art/icons/pumpkin.webp", "art/icons/shop.webp", "art/icons/swords.webp", "art/icons/trophy.webp", "art/island.webp", "art/pine.webp", "art/rock.webp", "art/tree.webp", "data/art.json", "data/battles.json", "data/dragons.json", "data/elements.json", "data/goals.json", "data/items.json", "data/moves.json", "data/rigs.json", "data/rules.json", "fonts/f0.woff2", "fonts/f1.woff2", "fonts/fonts.css", "icon-180.png", "icon-192.png", "js/art.js", "js/battle.js", "js/core.js", "js/dragon.js", "js/main.js", "js/sound.js", "js/ui.js", "js/world.js", "manifest.json", "pixi.min.js", "style.css", "unsafe-eval.min.js"];
-self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(FILES.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ns => Promise.all(ns.filter(n => n.startsWith('skyhatch-') && n !== NAME).map(n => caches.delete(n)))).then(() => self.clients.claim())));
-self.addEventListener('fetch', e => { if (e.request.method === 'GET') e.respondWith(caches.open(NAME).then(c => c.match(e.request, {ignoreSearch: true})).then(r => r || fetch(e.request))); });
+// Opens the game with or without the internet. js/update.js does the storing.
+// The page comes fresh whenever the internet answers in time, so a new version shows the first time it is opened.
+const STORE = 'isles-files', SAVED = './?saved';
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+
+const late = ms => new Promise((_, no) => setTimeout(() => no(new Error('too slow')), ms));
+async function oldCopy(request) {                              // copies made by versions before 26 December 2026
+  for (const name of await caches.keys()) {
+    const hit = name.startsWith('skyhatch-') && await (await caches.open(name)).match(request, { ignoreSearch: true });
+    if (hit) return hit;
+  }
+}
+async function page(request) {
+  const saved = await (await caches.open(STORE)).match(SAVED) || await oldCopy('./');
+  if (saved && request.url.endsWith('?saved')) return saved;
+  try {
+    const fresh = await Promise.race([fetch('./', { cache: 'no-cache' }), ...(saved ? [late(4000)] : [])]);
+    if (fresh.ok || !saved) return fresh;
+  } catch (e) { if (!saved) throw e; }
+  return saved;
+}
+async function file(request) {
+  const store = await caches.open(STORE), any = () => store.match(request, { ignoreSearch: true });
+  if (!new URL(request.url).search) return await oldCopy(request) || await any() || fetch(request);     // a page from an older version
+  const hit = await store.match(request);
+  if (hit) return hit;
+  // a picture from another version is better than none; a script from another version isn't
+  try { return await fetch(request); } catch (e) { const other = request.destination !== 'script' && (await any() || await oldCopy(request)); if (other) return other; throw e; }
+}
+self.addEventListener('fetch', e => {
+  const { method, url, mode, cache } = e.request, home = new URL('./', self.location).href;
+  if (method !== 'GET' || !url.startsWith(home) || cache === 'no-store') return;
+  if (mode !== 'navigate') return e.respondWith(file(e.request));
+  if (['', 'index.html'].includes(url.slice(home.length).split(/[?#]/)[0])) e.respondWith(page(e.request));
+});

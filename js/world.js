@@ -1,6 +1,7 @@
 // Draws the sky, islands, buildings and dragons, and handles dragging, zooming and tapping.
 const World=(()=>{
 const HW=67,HH=35,OX=985,OY=112;            // half a square, and the top corner of the grid
+const GROW=(13+1)/12,MX=OX,MY=OY+12*HH;       // the painting was made for 12 squares each way; now there are 14
 let app,sky,back,world,front,W=0,H=0,T=0,paused=false,mode=null,sel=null;
 const isles=[],views=new Map(),clouds=[],pool=[],texts=[];let sparks,floats,ghost,tiles,ring;
 const cam={x:985,y:560,z:1,vx:0,vy:0},hooks={};let minZ=.2,maxZ=2;
@@ -15,16 +16,16 @@ async function init(){app=new PIXI.Application();
  sky=new PIXI.Sprite(Art.tex.sky);back=new PIXI.Container();world=new PIXI.Container();front=new PIXI.Container();app.stage.addChild(sky,back,world,front);
  [[-900,-500,1],[200,-620,.9],[1200,-560,1.2],[2300,-700,1],[3300,-300,1.3],[-1800,-200,1.2],[-700,700,1.4],[2700,650,1.5],[900,1250,1.7],[-2200,900,1.6],[4000,900,1.6]].forEach(([x,y,s],i)=>{const c=spr(i%2?'i-cloud-b':'i-cloud-a',x,y);c.scale.set(s*430/c.texture.width);c.alpha=.85;back.addChild(c);clouds.push({c,v:5+i%3*3})});
  [[-300,1330,1.6],[900,1560,2],[2200,1420,1.8],[-1500,1500,2],[3500,1400,2]].forEach(([x,y,s],i)=>{const c=spr(i%2?'i-cloud-a':'i-cloud-b',x,y);c.scale.set(s*430/c.texture.width);c.alpha=.93;front.addChild(c);clouds.push({c,v:9+i%2*5})});
- for(const d of I()){const c=new PIXI.Container(),p=new PIXI.Sprite(Art.tex.island);p.position.set(d.x,d.y);c.addChild(p);
-  const fall=[];for(let i=0;i<10;i++){const f=spr('glow');f.blendMode='add';f.tint=0xdff6ff;c.addChild(f);fall.push({f,x:d.x+rnd(1520,1572),y:d.y,t:Math.random(),v:rnd(.5,.9),w:rnd(6,12)})}
+ for(const d of I()){const c=new PIXI.Container(),p=new PIXI.Sprite(Art.tex.island);p.scale.set(GROW);p.position.set(d.x+MX*(1-GROW),d.y+MY*(1-GROW));c.addChild(p);
+  const fall=[];for(let i=0;i<10;i++){const f=spr('glow');f.blendMode='add';f.tint=0xdff6ff;c.addChild(f);fall.push({f,x:d.x+MX+(rnd(1520,1572)-MX)*GROW,y:d.y,t:Math.random(),v:rnd(.5,.9),w:rnd(6,12)})}
   const shades=new PIXI.Container(),things=new PIXI.Container();things.sortableChildren=true;
   const lock=new PIXI.Container();const l=spr('lock',0,0,1.5);const tx=new PIXI.Text({text:'',style:{fontFamily:'Baloo 2, Trebuchet MS, sans-serif',fontSize:64,fontWeight:'700',fill:'#fff',stroke:{color:'#5a3413',width:12}}});tx.anchor.set(.5,0);tx.y=110;lock.addChild(l,tx);lock.position.set(d.x+OX,d.y+470);
   isles.push({c,p,fall,shades,things,lock,tx,d});world.addChild(c);c.addChild(shades,things,lock)}
  tiles=new PIXI.Graphics();ring=new PIXI.Graphics();sparks=new PIXI.Container();floats=new PIXI.Container();world.addChild(sparks,floats);
  fit(true);app.renderer.on('resize',()=>fit());input()}
 
-function fit(first){W=app.screen.width;H=app.screen.height;const z=Math.min(W/2050,(H-60)/1420);minZ=z*.42;maxZ=Math.max(1.6,z*3.6);if(first)cam.z=Math.min(maxZ,Math.max(z,Math.min(W/1300,(H-60)/1150)));sky.width=W;sky.height=H}
-const clamp=()=>{cam.z=Math.min(maxZ,Math.max(minZ,cam.z));cam.x=Math.min(4100,Math.max(-2100,cam.x));cam.y=Math.min(1250,Math.max(-350,cam.y))};
+function fit(first){W=app.screen.width;H=app.screen.height;const z=Math.min(W/2300,(H-60)/1560);minZ=z*.42;maxZ=Math.max(1.6,z*4);if(first)cam.z=Math.min(maxZ,Math.max(z,Math.min(W/1400,(H-60)/1250)));sky.width=W;sky.height=H}
+const clamp=()=>{cam.z=Math.min(maxZ,Math.max(minZ,cam.z));cam.x=Math.min(4500,Math.max(-2500,cam.x));cam.y=Math.min(1250,Math.max(-350,cam.y))};
 function zoomAt(k,x,y){const z=cam.z;cam.z=Math.min(maxZ,Math.max(minZ,z*k));const f=1/z-1/cam.z;cam.x+=(x-W/2)*f;cam.y+=(y-H/2)*f;clamp()}
 const toWorld=(x,y)=>[cam.x+(x-W/2)/cam.z,cam.y+(y-H/2)/cam.z],toScreen=(x,y)=>[(x-cam.x)*cam.z+W/2,(y-cam.y)*cam.z+H/2];
 let glide=null;const goto=(x,y,z)=>{glide={x,y,z:z||cam.z,t:0,fx:cam.x,fy:cam.y,fz:cam.z}};
@@ -51,22 +52,22 @@ function under(X,Y){let best=null,z=-1e9;
  if(best)return{v:best,dragon:dragonAt(best,X,Y)}}
 function tap(x,y){const[X,Y]=toWorld(x,y);if(mode){dragGhost(X,Y);return}
  const u=under(X,Y);if(u)return hooks.tap(u.v.o,u.dragon&&u.dragon.id,u.badge);
- for(const i of isles)if(!Core.s.isl.includes(i.d.id)&&Math.abs(X-i.d.x-OX)<900&&Math.abs(Y-i.d.y-560)<480)return hooks.island(i.d);
+ for(const i of isles)if(!Core.s.isl.includes(i.d.id)&&Math.abs(X-i.d.x-OX)<1040&&Math.abs(Y-i.d.y-560)<550)return hooks.island(i.d);
  hooks.nothing()}
 
 // ---- putting things down
 const drawTiles=()=>{tiles.clear();if(!mode)return;const{isl,x,y,n,ok}=mode;
  const g=(a,b,c,d)=>{const p=[iso(isl,a,b),iso(isl,c,b),iso(isl,c,d),iso(isl,a,d)].flat();return p};
- for(let i=0;i<=12;i++){tiles.moveTo(...iso(isl,i,0)).lineTo(...iso(isl,i,12)).moveTo(...iso(isl,0,i)).lineTo(...iso(isl,12,i))}tiles.stroke({color:0xffffff,width:2.5,alpha:.38});
+ const{LO,HI}=Core;for(let i=LO;i<=HI;i++){tiles.moveTo(...iso(isl,i,LO)).lineTo(...iso(isl,i,HI)).moveTo(...iso(isl,LO,i)).lineTo(...iso(isl,HI,i))}tiles.stroke({color:0xffffff,width:2.5,alpha:.38});
  tiles.poly(g(x,y,x+n,y+n)).fill({color:ok?0x4dff5c:0xff3b30,alpha:.5}).stroke({color:ok?0xeaffea:0xffdad6,width:5,alpha:.9})};
 function dragGhost(X,Y){let isl=mode.isl,best=1e9;for(const i of Core.s.isl){const d=Math.hypot(X-I()[i].x-OX,(Y-I()[i].y-530)*1.8);if(d<best){best=d;isl=i}}
- const n=mode.n,g=grid(isl,X,Y),x=Math.max(0,Math.min(12-n,Math.round(g[0]-n/2))),y=Math.max(0,Math.min(12-n,Math.round(g[1]-n/2)));Object.assign(mode,{isl,x,y});place()}
+ const n=mode.n,g=grid(isl,X,Y),{LO,HI}=Core,x=Math.max(LO,Math.min(HI-n,Math.round(g[0]-n/2))),y=Math.max(LO,Math.min(HI-n,Math.round(g[1]-n/2)));Object.assign(mode,{isl,x,y});place()}
 function place(){mode.ok=Core.fits(mode.t,mode.isl,mode.x,mode.y,mode.id);const[X,Y]=iso(mode.isl,mode.x+mode.n/2,mode.y+mode.n/2);ghost.position.set(X,Y);ghost.tint=mode.ok?0xffffff:0xff9c94;const i=isles[mode.isl].c;i.addChildAt(tiles,i.getChildIndex(isles[mode.isl].things));i.addChild(ghost);drawTiles();hooks.ghost&&hooks.ghost(mode)}
 const onGhost=(x,y)=>{const[X,Y]=toWorld(x,y);return Math.abs(X-ghost.x)<mode.a.w*.5&&Math.abs(Y-ghost.y+mode.a.h*.2)<mode.a.h*.6};
 function start(t,id){stop();const d=Core.D.items[t],a=Art.man[d.art],n=d.size,o=id&&Core.item(id);mode={t,id,n,a};ghost=new PIXI.Sprite(Art.tex[d.art]);ghost.anchor.set(a.cx,a.cy);ghost.scale.set(a.w/ghost.texture.width);ghost.alpha=.85;
  if(o){Object.assign(mode,{isl:o.isl,x:o.x,y:o.y});const v=views.get(id);if(v)v.c.alpha=.25}
  else{const[X,Y]=[cam.x,cam.y];let isl=0,b=1e9;for(const i of Core.s.isl){const q=Math.abs(X-I()[i].x-OX);if(q<b){b=q;isl=i}}
-  const g=grid(isl,X,Y);let best=null;for(let y=0;y+n<=12;y++)for(let x=0;x+n<=12;x++)if(Core.fits(t,isl,x,y)){const q=Math.hypot(x+n/2-g[0],y+n/2-g[1]);if(!best||q<best[2])best=[x,y,q]}
+  const g=grid(isl,X,Y);let best=null;for(let y=Core.LO;y+n<=Core.HI;y++)for(let x=Core.LO;x+n<=Core.HI;x++)if(Core.fits(t,isl,x,y)){const q=Math.hypot(x+n/2-g[0],y+n/2-g[1]);if(!best||q<best[2])best=[x,y,q]}
   Object.assign(mode,{isl,x:best?best[0]:4,y:best?best[1]:4});const c=iso(isl,mode.x+n/2,mode.y+n/2);goto(c[0],c[1]-20)}
  place()}
 function stop(){if(!mode)return;const v=mode.id&&views.get(mode.id);if(v)v.c.alpha=1;mode=null;ghost.destroy();ghost=null;tiles.clear()}
@@ -121,7 +122,7 @@ function tick(dt){T+=dt;
  const put=(c,k)=>{const z=cam.z*(k<1?.55+.45*k:k);c.scale.set(z);c.position.set(W/2-(985+(cam.x-985)*k)*z,H/2-(560+(cam.y-560)*k)*z)};put(back,.45);put(world,1);put(front,1.12);
  for(const c of clouds){c.c.x+=c.v*dt;if(c.c.x>5200)c.c.x=-3200}
  const hw=W/2/cam.z,hh=H/2/cam.z;odd^=1;
- for(const i of isles){i.c.visible=Math.abs(i.d.x+OX-cam.x)<hw+1050&&Math.abs(i.d.y+690-cam.y)<hh+760;if(!i.c.visible)continue;for(const o of i.fall){o.t+=dt*o.v;if(o.t>1)o.t-=1;o.f.position.set(o.x,o.y+850+o.t*330);o.f.width=o.w;o.f.height=70;o.f.alpha=.5*Math.sin(o.t*Math.PI)}
+ for(const i of isles){i.c.visible=Math.abs(i.d.x+OX-cam.x)<hw+1230&&Math.abs(i.d.y+690-cam.y)<hh+890;if(!i.c.visible)continue;for(const o of i.fall){o.t+=dt*o.v;if(o.t>1)o.t-=1;o.f.position.set(o.x,o.y+MY+(850+o.t*330-MY)*GROW);o.f.width=o.w;o.f.height=70;o.f.alpha=.5*Math.sin(o.t*Math.PI)}
   if(i.lock.visible)i.lock.y=i.d.y+470+Math.sin(T*2)*8}
  let n=0;for(const v of views.values()){const on=Math.abs(v.x-cam.x)<hw+v.a.w*.7&&Math.abs(v.y-v.a.h*.3-cam.y)<hh+v.a.h+80;v.c.visible=v.sh.visible=on;if(!on)continue;
   v.wob*=Math.exp(-dt*2.6);const age=T-v.born,pop=age<.45&&age>=0&&v.pop?1+.25*Math.sin(age/.45*Math.PI*1.5)*(1-age/.45):1;v.s.scale.set(v.k*(2-pop),v.k*pop);
