@@ -7,6 +7,7 @@ const inside=(P,x,y,soft)=>{let hit=false,d=1e9;for(let i=0,j=P.length-1;i<P.len
  if(b>y!=e>y&&x<(c-a)*(y-b)/(e-b)+a)hit=!hit;const u=Math.min(1,Math.max(0,((x-a)*(c-a)+(y-b)*(e-b))/((c-a)**2+(e-b)**2)));d=Math.min(d,Math.hypot(a+u*(c-a)-x,b+u*(e-b)-y))}return hit?step(0,soft,d):0};
 // A dragon with `chains` has a backbone: lines of bones running out from one still point (up the neck, along the
 // tail). Each point of the painting follows the bones nearest to it, and `flex` areas (fins, whiskers) wave as well.
+// `legs` is how far up from the ground the feet and legs keep still; chain 1, the tail, is free to swing down there.
 class Spine{
  constructor(rig){this.s=rig;this.bones=[];rig.chains.forEach((c,n)=>{for(let i=1;i<c.length;i++)this.bones.push({n,i,of:c.length-1,a:c[i-1],b:c[i],c:1,s:0,x:0,y:0})})}
  // the four nearest bones to a point, and how much each one matters
@@ -32,10 +33,11 @@ class Dragon{
    for(let j=0,k=0;j<g;j++)for(let i=0;i<g;i++){rest[k++]=x0+(x1-x0)*i/(g-1);rest[k++]=y0+(y1-y0)*j/(g-1)}
    const W=rig.wings?.[n],w=W&&new Float32Array(g*g*2);
    if(W)for(let k=0;k<rest.length;k+=2){const d=Math.hypot(rest[k]-W.at[0],rest[k+1]-W.at[1]);w[k]=step(W.reach*.12,W.reach*.8,d);w[k+1]=d/W.reach}
-   if(lid)m.visible=false;this.view.addChild(m);const grip=[],flex=[];
+   if(lid)m.visible=false;this.view.addChild(m);const grip=[],flex=[],stay=[];
    if(this.spine)for(let k=0;k<rest.length;k+=2){const x=rest[k],y=rest[k+1];grip.push(W?grip[0]||this.spine.grip(...W.at):this.spine.grip(x,y));
-    flex.push(W||lid?[]:rig.flex.map(z=>({z,w:inside(z.poly,x,y,z.r*.2)*step(z.r*.1,z.r,Math.hypot(x-z.at[0],y-z.at[1]))})).filter(f=>f.w))}
-   this.parts.push({n,m,buf,rest,lid,W,w,grip,flex})}
+    flex.push(W||lid?[]:rig.flex.map(z=>({z,w:inside(z.poly,x,y,z.r*.2)*step(z.r*.1,z.r,Math.hypot(x-z.at[0],y-z.at[1]))})).filter(f=>f.w));
+    stay.push(rig.legs?1-(1-step(0,rig.legs,rig.ground[1]-y))*(1-Math.min(1,grip[k/2].reduce((s,g)=>s+(this.spine.bones[g.i].n==1?g.w:0),0))):1)}
+   this.parts.push({n,m,buf,rest,lid,W,w,grip,flex,stay})}
   this.view.pivot.set(...rig.ground);this.update(0,true)}
  flap(){this.flapT=0} hop(){this.hopT=0;this.flapT=0}
  bend(p){const s=this.s,t=this.t,g=s.ground[1];
@@ -61,7 +63,7 @@ class Dragon{
     if(W&&q.w[k]){const lag=q.w[k+1],a=q.w[k]*(flap*.3*Math.sin(t*2.1-.8-lag*.7)+big*flap*1.9*Math.sin(fT*13-lag)-this.asleep*.25);
      spin(p,...W.at,a*W.dir);p[0]=W.at[0]+(p[0]-W.at[0])*(1-Math.abs(a)*.35)}
     if(this.spine){for(const{z,w}of q.flex[k/2])spin(p,...z.at,w*z.amp*(1+big*(z.sp>4?1.2:.5))*Math.sin(t*z.sp*(this.asleep>.5?.4:1)+z.ph));
-     this.spine.move(p,q.grip[k/2],s.puff*this.sb);spin(p,s.ground[0],s.ground[1],this.wob*Math.sin(t*22)*.13)}
+     this.spine.move(p,q.grip[k/2],s.puff*this.sb);const f=q.stay[k/2];if(f<1){p[0]=Q[k]+(p[0]-Q[k])*f;p[1]=Q[k+1]+(p[1]-Q[k+1])*f}spin(p,s.ground[0],s.ground[1],this.wob*Math.sin(t*22)*.13)}
     else this.bend(p);o[k]=p[0];o[k+1]=p[1]}
    q.buf.update()}}
  destroy(){this.view.destroy({children:true})}
