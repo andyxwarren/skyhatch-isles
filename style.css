@@ -117,3 +117,10 @@ b,h2,h3{font-weight:800}h2,h3,p{margin:0}
 .mix.many{gap:2px;flex-wrap:nowrap}.mix.many .tok{width:28px;height:28px;border-width:2px}.mix.many .tok .ic{font-size:17px}.odds .foe{flex:1 1 90px;max-width:124px}
 .quit,.bench{bottom:178px}@media(max-width:700px) and (min-height:481px){.quit,.bench{bottom:200px}.moves{gap:13px 8px}.moves button{padding-top:9px}.tag{top:-12px;font-size:12px;padding:0 7px}}@media(max-height:480px){.quit,.bench{bottom:100px}.tag{font-size:11px;padding:0 6px}}
 .odds .ic{height:1.45em}
+
+/* selling: well away from Feed, and the red button fills up before it works */
+.part{display:flex;justify-content:flex-end;margin-top:22px;padding-top:12px;border-top:2px dashed #e2b978}
+.sale{display:grid;justify-items:center;gap:12px;text-align:center;font-size:20px}.sale>img{height:min(26vh,190px);max-width:80%;object-fit:contain}.sale p{margin:0}.sale .btns{width:100%;max-width:340px}.sale .btns .btn{min-height:60px;font-size:22px}
+.sale>.btn{position:relative;overflow:hidden;margin-top:14px;min-width:190px}.sale>.btn span{position:relative;display:inline-flex;align-items:center;gap:4px}.sale>.btn i{display:none}
+.sale>.btn.wait{filter:grayscale(.7);opacity:.75}.sale>.btn.wait i{display:block;position:absolute;inset:0;background:rgba(255,255,255,.45);transform-origin:left;animation:fillup 1.5s linear}@keyframes fillup{from{transform:scaleX(0)}}
+@media(max-height:480px){.part{margin-top:14px}.sale{gap:6px}.sale>img{height:26vh}.sale .btns .btn{min-height:48px}.sale>.btn{margin-top:6px}}

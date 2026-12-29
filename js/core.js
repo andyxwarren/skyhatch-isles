@@ -64,7 +64,9 @@ function feed(id){const d=dragon(id);if(d.lvl>=R().maxLevel)return no('Fully gro
 const homes=k=>s.items.filter(o=>it(o.t).kind=='habitat'&&dk(k).el.includes(it(o.t).el)&&(!o.build||o.up));
 const freeHomes=k=>homes(k).filter(o=>tenants(o).length<room(o));
 const value=(k,l=1)=>Math.round((dk(k).price||dk(k).rate*9)*.5*(1+.5*(l-1)));
-function sellDragon(id){const d=dragon(id);if(s.dragons.length<2)return no('You need to keep one dragon');if(s.items.some(i=>i.breed&&(i.breed.a===id||i.breed.b===id)))return no('This dragon is busy in the cave');const h=item(d.hab);settle(h);s.dragons=s.dragons.filter(x=>x!==d);const g=value(d.kind,d.lvl);s.gold+=g;return yes({gold:g})}
+// why a dragon can't be sold just now, or nothing if it can
+const mustStay=id=>s.dragons.length<2?'You need to keep one dragon':s.items.some(i=>i.breed&&(i.breed.a===id||i.breed.b===id))?'This dragon is busy in the cave':'';
+function sellDragon(id){const d=dragon(id),why=mustStay(id);if(why)return no(why);const h=item(d.hab);settle(h);s.dragons=s.dragons.filter(x=>x!==d);const g=value(d.kind,d.lvl);s.gold+=g;return yes({gold:g})}
 function moveDragon(id,hab){const d=dragon(id),h=item(hab);if(!freeHomes(d.kind).includes(h))return no('No room there');settle(item(d.hab));settle(h);d.hab=hab;return yes()}
 
 // ---- eggs
@@ -159,6 +161,6 @@ const fightOpen=(l,f)=>s.lvl>=D.battles[l].lvl&&(f>0?!!s.wins[fightKey(l,f-1)]:l
 function prize(l,f){const n=l*4+f;const first=!s.wins[fightKey(l,f)],k=first?1:.35;return{first,gold:Math.round((60+45*n+9*n*n)*k),food:Math.round((20+18*n+3*n*n)*k),xp:Math.round((25+12*n)*k),gems:first?(f==3?5:1):0}}
 function won(l,f){const p=prize(l,f);s.wins[fightKey(l,f)]=(s.wins[fightKey(l,f)]||0)+1;if(p.first)s.trophies+=f==3?3:1;s.gold+=p.gold;s.food+=p.food;s.gems+=p.gems;bump('win');xp(p.xp);return p}
 
-return{LO,HI,recipe,mixes,mixOf,triedMix,edge,guess,why,buyFood,stageN,power,stars,skew:0,init(d,e){D=d;emit=e||emit},get s(){return s},set s(v){s=v},get D(){return D},rng(f){rng=f},now,fresh,need,run,item,busy,fits,canBuy,limit,owned,buy,move,canSell,canSellEgg,sellItem,clear,cap,room,tenants,rate,habRate,boosted,stored,ripe,collect,upgrade,dragon,stage,hp,atk,feedCost,feed,freeHomes,homes,value,sellDragon,moveDragon,eggRoom,buyEgg,buySlot,egg,hatch,chances,breeders,breed,takeEgg,plant,harvest,gemCost,waiting,skip,openIsland,goals,claimGoal,awards,claimAward,foundN,claimBook,dailyReady,claimDaily,ready,unit,mult,usable,strike,foeMove,fightOpen,prize,won,fightKey};
+return{LO,HI,recipe,mixes,mixOf,triedMix,edge,guess,why,buyFood,stageN,power,stars,skew:0,init(d,e){D=d;emit=e||emit},get s(){return s},set s(v){s=v},get D(){return D},rng(f){rng=f},now,fresh,need,run,item,busy,fits,canBuy,limit,owned,buy,move,canSell,canSellEgg,sellItem,clear,cap,room,tenants,rate,habRate,boosted,stored,ripe,collect,upgrade,dragon,stage,hp,atk,feedCost,feed,freeHomes,homes,value,mustStay,sellDragon,moveDragon,eggRoom,buyEgg,buySlot,egg,hatch,chances,breeders,breed,takeEgg,plant,harvest,gemCost,waiting,skip,openIsland,goals,claimGoal,awards,claimAward,foundN,claimBook,dailyReady,claimDaily,ready,unit,mult,usable,strike,foeMove,fightOpen,prize,won,fightKey};
 })();
 if(typeof module!='undefined')module.exports=Core;
